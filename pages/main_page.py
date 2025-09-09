@@ -1,11 +1,10 @@
 from selenium.webdriver.common.by import By
-from selenium.webdriver.support.ui import WebDriverWait
-from selenium.webdriver.support import expected_conditions as EC
 from .base_page import BasePage
 import allure
 
+
 class MainPage(BasePage):
-    # Обновленные локаторы
+    # Локаторы
     SCOOTER_LOGO = (By.XPATH, "//a[@href='/']")
     YANDEX_LOGO = (By.XPATH, "//a[@href='//yandex.ru']")
     ORDER_BUTTON_TOP = (By.XPATH, "//button[text()='Заказать' and contains(@class, 'Button_Button__ra12g')]")
@@ -17,22 +16,13 @@ class MainPage(BasePage):
 
     @allure.step("Нажать на вопрос: {question_text}")
     def click_question(self, question_text):
-        # Прокручиваем к элементу
         question_locator = (By.XPATH, self.QUESTION_LOCATOR.format(question_text))
-        question = self.find_element(question_locator)
-        self.driver.execute_script("arguments[0].scrollIntoView();", question)
-        
-        # Ждем кликабельности и кликаем
-        WebDriverWait(self.driver, 10).until(
-            EC.element_to_be_clickable(question_locator)
-        )
+        self.scroll_to_element(question_locator)
+        self.wait_for_clickable(question_locator)
         self.click_element(question_locator)
         
-        # Ждем появления ответа и возвращаем текст
         answer_locator = (By.XPATH, self.ANSWER_LOCATOR.format(question_text))
-        WebDriverWait(self.driver, 10).until(
-            EC.visibility_of_element_located(answer_locator)
-        )
+        self.wait_for_visibility(answer_locator)
         return self.find_element(answer_locator).text
 
     @allure.step("Нажать на логотип Самоката")
@@ -42,3 +32,13 @@ class MainPage(BasePage):
     @allure.step("Нажать на логотип Яндекса")
     def click_yandex_logo(self):
         self.click_element(self.YANDEX_LOGO)
+
+    @allure.step("Нажать верхнюю кнопку заказа")
+    def click_top_order_button(self):
+        self.click_element(self.ORDER_BUTTON_TOP)
+
+    @allure.step("Нажать нижнюю кнопку заказа")
+    def click_bottom_order_button(self):
+        self.scroll_to_bottom()
+        self.wait_for_visibility(self.ORDER_BUTTON_BOTTOM)
+        self.click_element(self.ORDER_BUTTON_BOTTOM)
